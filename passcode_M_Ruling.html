@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yu-Gi-Oh! Passcode & Text Scanner - Nur Edison-Format Karten (DE)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --green: #10b981;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    h1 { margin-top: 0; color: var(--accent); text-align: center; }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #334155;
+    }
+
+    video { width: 100%; height: 100%; object-fit: cover; }
+
+    .scan-box {
+      position: absolute;
+      bottom: 18%;
+      left: 15%;
+      width: 42%;
+      height: 12%;
+      border: 3px solid #22c55e;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .scan-label {
+      position: absolute;
+      top: -24px;
+      left: 0;
+      background: #22c55e;
+      color: #000;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button, .btn-link {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+
+    .btn-edison {
+      background: var(--blue);
+      color: #fff;
+      margin-top: 14px;
+      font-size: 15px;
+      padding: 12px 20px;
+    }
+    .btn-edison:hover { background: var(--blue-hover); }
+
+    .toggle-redirect {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #fde047;
+      text-align: center;
+      min-height: 22px;
+      font-weight: 500;
+    }
+
+    .preview-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    canvas {
+      border: 1px solid #475569;
+      border-radius: 4px;
+      background: #fff;
+      height: 36px;
+    }
+
+    .search-section {
+      margin-top: 16px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .manual-input {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+      max-height: 250px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    .suggestion-header {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .suggestion-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: normal;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .suggestion-item:hover, .suggestion-item.active {
+      border-color: var(--accent);
+      background: #273549;
+    }
+
+    .suggestion-thumb {
+      width: 28px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background: #0f172a;
+    }
+
+    .suggestion-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .suggestion-info strong {
+      color: var(--accent);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .card-result {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-result img {
+      max-width: 180px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 1.35rem; margin: 0 0 6px 0; color: var(--accent); }
+    .card-meta { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .badge-legal {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid #10b981;
+    }
+
+    .badge-illegal {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
+
+    .not-edison-warning {
+      background: rgba(239, 68, 68, 0.12);
+      border: 2px solid var(--red);
+      border-radius: 10px;
+      padding: 18px;
+      width: 100%;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .not-edison-warning h3 {
+      margin: 0 0 8px 0;
+      color: #f87171;
+      font-size: 1.1rem;
+    }
+
+    .text-box {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 10px;
+      white-space: pre-line;
+      border: 1px solid #334155;
+    }
+
+    .edison-errata-box {
+      border: 2px solid var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .rulings-box {
+      border: 2px solid var(--purple);
+      background: rgba(168, 85, 247, 0.08);
+      white-space: normal;
+    }
+
+    .box-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .label-edison { background: var(--green); color: #000; }
+    .label-modern { background: #475569; color: #f8fafc; }
+    .label-rulings { background: var(--purple); color: #fff; }
+
+    .ruling-section-title {
+      font-weight: bold;
+      color: #d8b4fe;
+      margin: 10px 0 6px 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .ruling-list {
+      margin: 0 0 8px 0;
+      padding-left: 18px;
+    }
+
+    .ruling-list li {
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .ruling-en-hint {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sub-english {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(16, 185, 129, 0.4);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Yu-Gi-Oh! Passcode & Text Scanner (Nur Edison-Format)</h1>
+
+  <div class="container">
+    <div class="panel">
+      <div class="video-wrapper">
+        <video id="webcam" autoplay playsinline></video>
+        <div class="scan-box">
+          <span class="scan-label">8-stelliger Passcode</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" type="button">Kamera starten</button>
+        <button id="btnScan" type="button" disabled>Scannen</button>
+        <button id="btnAuto" type="button" disabled>Auto-Scan: AUS</button>
+      </div>
+
+      <label class="toggle-redirect">
+        <input type="checkbox" id="autoRedirect" />
+        <span>Bei gültigem Edison-Treffer zu Edison Rulings weiterleiten</span>
+      </label>
+
+      <div class="preview-row">
+        <span>OCR-Ausschnitt:</span>
+        <canvas id="cropCanvas"></canvas>
+      </div>
+
+      <div class="status" id="status">Bereit! Tippe einen Kartennamen (z. B. Caius) oder Passcode ein.</div>
+
+      <div class="search-section">
+        <div class="manual-input">
+          <input type="text" id="manualQuery" autocomplete="off" placeholder="Tippe Namen (z. B. Caius, Brionac) oder Passcode..." />
+          <button id="btnManual" type="button">Suchen</button>
+        </div>
+        <div class="search-suggestions" id="suggestionsBox" style="display: none;"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card-result" id="cardResult">
+        <p style="color: var(--muted); margin-top: 70px;">
+          Tippe einfach einen deutschen oder englischen Kartennamen ein – es erscheinen sofort <strong>Live-Vorschläge</strong> nur für gültige <strong>Edison-Format-Karten</strong> (April 2010).<br><br>
+          Gültige Edison-Beispiele:<br>
+          <code>Caius</code> • <code>Goyo-Wächter</code> • <code>Brionac</code> • <code>09748752</code><br><br>
+          Nicht-Edison-Beispiele (werden herausgefiltert):<br>
+          <code>Aschenblüte</code> • <code>Topf der Gier</code> • <code>Utopia</code>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const S = 'https://';
+    const HOST_UNPKG = 'unpkg.com';
+    const HOST_GH = 'raw.githubusercontent.com';
+    const HOST_YGO = 'db.ygoprodeck.com';
+    const HOST_EDISON = 'edisonrul.ing';
+    const HOST_TRANS = 'translate.googleapis.com';
+
+    const EDISON_CUTOFF_DATE = '2010-05-15';
+
+    const EDISON_FORBIDDEN_PASSCODES = new Set([
+      '55144522', '79571449', '83764718', '12580477', '18144506',
+      '70828912', '17375316', '74131780', '85138716', '04031928',
+      '45986603', '35544402', '61740673', '23557835', '80280737',
+      '46411259', '57728570', '34124316', '78706415', '34206604',
+      '78010363', '31553705', '82301904', '72989439', '40737112',
+      '83555666', '67441435', '84013237', '44792253', '63519819',
+      '52687916', '07409792', '32646477', '20065322', '69015963',
+      '56570271', '41462083', '24140059', '85602018', '33184167',
+      '37390589', '08131171', '10000010', '10000000', '10000020',
+      '02343453', '23434538', '94145021', '97268402', '59438930',
+      '14558127', '73642296', '52038441', '10045474', '24224830',
+      '27204311'
+    ]);
+
+    const LOCAL_EDISON_ERRATA_DE = {
+      '07391505': '1 Empfänger- + 1 oder mehr Nicht-Empfänger-Monster\nWenn diese Karte ein Monster deines Gegners durch Kampf zerstört und auf den Friedhof legt, kannst du das Monster als Spezialbeschwörung in offener Verteidigungsposition auf deine Spielfeldseite beschwören.',
+      '50321796': '1 Empfänger- + 1 oder mehr Nicht-Empfänger-Monster\nDu kannst eine beliebige Anzahl Karten auf den Friedhof abwerfen, um dieselbe Anzahl Karten vom Spielfeld auf die Hand zurückzugeben.',
+      '14878871': 'Du kannst diese offene Karte auf den Friedhof legen, um 2 Monster vom Typ Ungeheuer der Stufe 3 oder niedriger als Spezialbeschwörung aus deinem Deck zu beschwören. Diese Monster werden während der End Phase zerstört.',
+      '87910978': 'Zahle 800 Life Points, um 1 offenes Monster zu wählen, das dein Gegner kontrolliert. Übernimm bis zur End Phase die Kontrolle über das gewählte Monster.',
+      '26202165': 'Wenn diese Karte vom Spielfeld auf den Friedhof gelegt wird, wähle 1 Monster mit 1500 oder weniger ATK aus deinem Deck, zeige es deinem Gegner und füge es deiner Hand hinzu. Mische dein Deck anschließend.',
+      '88264978': 'Du kannst 1 offenes Monster vom Typ Drache, das du kontrollierst, aus dem Spiel entfernen, um diese Karte als Spezialbeschwörung von deiner Hand zu beschwören. Einmal pro Spielzug, während deiner Main Phase, kannst du 1 Monster vom Typ Drache, außer „Rotäugiger finsterer Metalldrache“, als Spezialbeschwörung von deiner Hand oder deinem Friedhof beschwören.',
+      '77565204': 'Lege Fusionsmaterialmonster, die auf einer Fusionsmonsterkarte aufgeführt sind, von deinem Deck auf den Friedhof und wähle das 1 Fusionsmonster aus deinem Extra Deck. Beschwöre es als Spezialbeschwörung während deiner 2. Standby Phase nach Aktivierung dieser Karte. (Diese Spezialbeschwörung wird als Fusionsbeschwörung behandelt.) Wenn diese Karte vom Spielfeld entfernt wird, zerstöre das Monster. Wenn das Monster zerstört wird, zerstöre diese Karte.',
+      '47355498': 'Alle „Grabwächter“-Monster erhalten 500 ATK und DEF. Karten im Friedhof eines beliebigen Spielers können nicht aus dem Spiel entfernt werden. Annulliere die Effekte von Zauber-, Fallen- und Effektmonsterkarten, die eine oder mehr Karten im Friedhof als Ziel bestimmen oder die im Friedhof aktiviert werden.',
+      '02903036': 'Solange du ein anderes offenes „Schwarzflügel“-Monster kontrollierst, kannst du diese Karte als Spezialbeschwörung von deiner Hand beschwören. Einmal pro Spielzug kannst du die ATK und DEF von 1 offenen Monster, das dein Gegner kontrolliert, halbieren.',
+      '12538374': 'Du kannst 1 WASSER Monster auf den Friedhof abwerfen, um 1 Karte auf dem Spielfeld auf die Hand ihres Besitzers zurückzugeben.',
+      '21502796': 'FLIPP: Du kannst 1 Karte auf dem Spielfeld zerstören. Lege die obersten 3 Karten deines Decks auf den Friedhof.',
+      '22624373': 'Du kannst 1 Karte von deiner Hand auf den Friedhof legen, um 1 Karte auf dem Spielfeld zu wählen und zu zerstören. Während jeder deiner End Phasen, lege die obersten 3 Karten deines Decks auf den Friedhof.',
+      '96235275': 'Jedes Mal, wenn eine oder mehr Karten durch den Effekt eines „Lichtverpflichtet“-Monsters von deinem Deck auf den Friedhof gelegt werden, lege 2 Glanz-Zählmarken auf diese Karte. Alle „Lichtverpflichtet“-Monster erhalten 100 ATK für jede Glanz-Zählmarke auf dieser Karte. Falls diese Karte durch einen Karteneffekt zerstört werden würde, entferne stattdessen 2 Glanz-Zählmarken von dieser Karte.',
+      '53129443': 'Zerstöre alle Monster auf dem Spielfeld.',
+      '71413901': 'Solange diese Karte offen auf dem Spielfeld liegt, kann kein Spieler Monster als Spezialbeschwörung beschwören. Wenn diese Karte durch Kampf zerstört und auf den Friedhof gelegt wird, zerstöre das Monster, das sie zerstört hat.',
+      '80604091': 'Du kannst 1000 Life Points zahlen, um die Aktivierung einer Zauber- oder Fallenkarte oder die Normal- oder Spezialbeschwörung eines Monsters zu annullieren und die Karte zu zerstören.',
+      '41420027': 'Wenn ein Monster deines Gegners einen Angriff deklariert: Zerstöre alle Monster in Angriffsposition, die dein Gegner kontrolliert.',
+      '97077563': 'Wähle 1 Monster in deinem Friedhof und beschwöre es als Spezialbeschwörung in offener Angriffsposition. Wenn diese Karte vom Spielfeld entfernt wird, zerstöre das Monster. Wenn das Monster zerstört wird, zerstöre diese Karte.',
+      '70368879': 'Jeder Spieler zieht 1 Karte. Während deiner End Phase, solange diese Karte offen auf dem Spielfeld liegt, erhält dein Gegner 1000 Life Points.',
+      '54652250': 'FLIPP: Zerstöre 1 Monster auf dem Spielfeld (ungeachtet der Position).',
+      '05318639': 'Zerstöre 1 Zauber- oder Fallenkarte auf dem Spielfeld.',
+      '19613556': 'Zerstöre alle Zauber- und Fallenkarten auf dem Spielfeld.',
+      '04206964': 'Wenn dein Gegner 1 Monster mit 1000 oder mehr ATK beschwört (inklusive Spezialbeschwörung), zerstöre das Monster und entferne es aus dem Spiel.'
+    };
+
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const statusEl = document.getElementById('status');
+    const cardResultEl = document.getElementById('cardResult');
+    const suggestionsBox = document.getElementById('suggestionsBox');
+
+    const btnStart = document.getElementById('btnStart');
+    const btnScan = document.getElementById('btnScan');
+    const btnAuto = document.getElementById('btnAuto');
+    const btnManual = document.getElementById('btnManual');
+    const manualInput = document.getElementById('manualQuery');
+    const autoRedirectCheckbox = document.getElementById('autoRedirect');
+
+    let worker = null;
+    let isScanning = false;
+    let autoScanInterval = null;
+    let lastFoundCode = '';
+
+    let liveSearchTimer = null;
+    let currentAbortController = null;
+    let currentSuggestions = [];
+    let activeSuggestionIndex = -1;
+    const suggestionCache = new Map();
+
+    function loadTesseractScript() {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract) return resolve();
+        const sc = document.createElement('script');
+        sc.src = S + HOST_UNPKG + '/tesseract.js@5.1.1/dist/tesseract.min.js';
+        sc.onload = resolve;
+        sc.onerror = () => reject(new Error('OCR-Bibliothek konnte nicht geladen werden.'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    function getSlugAndFolder(englishCardName) {
+      const slug = englishCardName
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+      const firstChar = slug.charAt(0);
+      const folder = /[0-9]/.test(firstChar) ? '0-9' : firstChar;
+      return { folder, slug };
+    }
+
+    function buildEdisonRulingUrl(englishCardName) {
+      const { folder, slug } = getSlugAndFolder(englishCardName);
+      return S + HOST_EDISON + '/cards/' + folder + '/' + slug + '.html';
+    }
+
+    function buildEdisonSearchUrl(englishCardName) {
+      return S + HOST_EDISON + '/?q=' + encodeURIComponent(englishCardName);
+    }
+
+    function validateEdisonLegality(cardEn, passcode) {
+      const paddedCode = String(passcode || cardEn.id).padStart(8, '0');
+      const cardType = (cardEn.type || '').toLowerCase();
+
+      if (
+        cardType.includes('xyz') ||
+        cardType.includes('pendulum') ||
+        cardType.includes('link') ||
+        cardType.includes('skill')
+      ) {
+        return {
+          legal: false,
+          reason: 'Kartentyp („' + cardEn.type + '“) existierte im Edison-Format (April 2010) noch nicht.'
+        };
+      }
+
+      if (EDISON_FORBIDDEN_PASSCODES.has(paddedCode)) {
+        return {
+          legal: false,
+          reason: 'Diese Karte war auf der April-2010-Banlist verboten oder noch nicht im TCG erschienen.'
+        };
+      }
+
+      const misc = Array.isArray(cardEn.misc_info) ? cardEn.misc_info[0] : null;
+      if (misc) {
+        if (!misc.tcg_date) {
+          return {
+            legal: false,
+            reason: 'Kein TCG-Veröffentlichungsdatum vorhanden (OCG-Only / nicht im Edison-Format spielbar).'
+          };
+        }
+        if (misc.tcg_date > EDISON_CUTOFF_DATE) {
+          return {
+            legal: false,
+            reason: 'Die Karte erschien im TCG erst am ' + misc.tcg_date + ' (nach dem Edison-Stichtag April 2010).'
+          };
+        }
+      }
+
+      return {
+        legal: true,
+        tcgDate: misc ? misc.tcg_date : 'Vor April 2010'
+      };
+    }
+
+    function polishGermanYugiohTerms(text) {
+      return text
+        .replace(/Lebenspunkte/gi, 'Life Points')
+        .replace(/Endphase/gi, 'End Phase')
+        .replace(/Hauptphase/gi, 'Main Phase')
+        .replace(/Standby-Phase/gi, 'Standby Phase')
+        .replace(/Battle-Phase/gi, 'Battle Phase')
+        .replace(/Draw-Phase/gi, 'Draw Phase')
+        .replace(/Schadensberechnung/gi, 'Damage Step')
+        .replace(/Spezialbeschwörung durchführen/gi, 'als Spezialbeschwörung beschwören')
+        .replace(/Normalbeschwörung durchführen/gi, 'als Normalbeschwörung beschwören')
+        .replace(/verbannt/gi, 'aus dem Spiel entfernt')
+        .replace(/verbannen/gi, 'aus dem Spiel entfernen')
+        .replace(/zielend wählen/gi, 'wählen');
+    }
+
+    async function translateEnToDe(text) {
+      if (!text || !text.trim()) return null;
+      try {
+        const url = S + HOST_TRANS + '/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=' + encodeURIComponent(text);
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const rawDe = data[0].map(part => part[0]).join('');
+          return polishGermanYugiohTerms(rawDe);
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function cleanHtmlText(el) {
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('.headerlink, script, style').forEach(n => n.remove());
+      return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    async function fetchRenderedEdisonHtml(edisonUrl) {
+      const proxies = [
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(edisonUrl),
+        'https://corsproxy.io/?' + encodeURIComponent(edisonUrl)
+      ];
+      for (const proxyUrl of proxies) {
+        try {
+          const res = await fetch(proxyUrl);
+          if (res.ok) {
+            const html = await res.text();
+            if (html && html.includes('edisonrul.ing')) {
+              return html;
+            }
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function parseRenderedEdisonPage(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      let errataEn = null;
+      let errataSrc = '';
+      const rulingSections = [];
+
+      const headings = doc.querySelectorAll('h2, h3');
+      headings.forEach(h => {
+        const headingText = cleanHtmlText(h);
+        const lower = headingText.toLowerCase();
+
+        let sibling = h.nextElementSibling;
+        const items = [];
+        const textBlocks = [];
+
+        while (sibling && !/^H[1-3]$/.test(sibling.tagName)) {
+          if (sibling.tagName === 'UL' || sibling.tagName === 'OL') {
+            sibling.querySelectorAll(':scope > li').forEach(li => {
+              const txt = cleanHtmlText(li);
+              if (txt && txt.length > 3) items.push(txt);
+            });
+          } else if (sibling.tagName === 'P' || sibling.tagName === 'BLOCKQUOTE') {
+            const txt = cleanHtmlText(sibling);
+            if (txt && txt.length > 3) textBlocks.push(txt);
+          }
+          sibling = sibling.nextElementSibling;
+        }
+
+        if (lower.includes('edison-accurate psct')) {
+          const combined = [...items, ...textBlocks].join('\n');
+          if (combined && !combined.includes('No Edison-Accurate PSCT')) {
+            errataEn = combined;
+            errataSrc = 'edisonrul.ing (Edison-PSCT auf Deutsch)';
+          }
+        } else if (lower === 'card text') {
+          if (!errataEn) {
+            const combined = [...items, ...textBlocks].join('\n');
+            if (combined && !combined.includes('No card text found')) {
+              errataEn = combined;
+              errataSrc = 'edisonrul.ing (2010 Kartentext auf Deutsch)';
+            }
+          }
+        } else if (!lower.includes('overview') && !lower.includes('table of contents')) {
+          const allRules = items.length > 0 ? items : textBlocks;
+          if (allRules.length > 0) {
+            rulingSections.push({ title: headingText, items: allRules });
+          }
+        }
+      });
+
+      return { errataEn, errataSrc, rulingSections };
+    }
+
+    async function fetchEdisonData(englishCardName, passcode, edisonUrl) {
+      let errataObj = null;
+      if (LOCAL_EDISON_ERRATA_DE[passcode]) {
+        errataObj = {
+          germanText: LOCAL_EDISON_ERRATA_DE[passcode],
+          englishText: null,
+          source: 'Offizieller deutscher Edison-2010-Text'
+        };
+      }
+
+      let rulingSectionsDe = [];
+
+      const html = await fetchRenderedEdisonHtml(edisonUrl);
+      if (html) {
+        const parsed = parseRenderedEdisonPage(html);
+
+        if (!errataObj && parsed.errataEn) {
+          const deText = await translateEnToDe(parsed.errataEn);
+          errataObj = {
+            germanText: deText || parsed.errataEn,
+            englishText: deText ? parsed.errataEn : null,
+            source: parsed.errataSrc
+          };
+        }
+
+        for (const sec of parsed.rulingSections) {
+          const translatedItems = await Promise.all(
+            sec.items.map(async (enRule) => {
+              const deRule = await translateEnToDe(enRule);
+              return {
+                de: deRule || enRule,
+                en: deRule ? enRule : null
+              };
+            })
+          );
+          rulingSectionsDe.push({
+            title: sec.title,
+            items: translatedItems
+          });
+        }
+      }
+
+      return { errata: errataObj, rulings: rulingSectionsDe };
+    }
+
+    async function initOCR() {
+      statusEl.textContent = 'Lade schnelle OCR-Engine...';
+      await loadTesseractScript();
+      worker = await Tesseract.createWorker('eng', 1, {
+        workerPath: S + HOST_UNPKG + '/tesseract.js@5.1.1/dist/worker.min.js',
+        corePath: S + HOST_UNPKG + '/tesseract.js-core@5.1.0/tesseract-core.wasm.js',
+        langPath: S + HOST_GH + '/naptha/tessdata/gh-pages/4.0.0_fast'
+      });
+      await worker.setParameters({
+        tessedit_char_whitelist: '0123456789'
+      });
+      statusEl.textContent = 'Bereit! Halte den 8-stelligen Passcode in den grünen Rahmen.';
+    }
+
+    btnStart.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        video.srcObject = stream;
+        btnStart.disabled = true;
+        if (!worker) await initOCR();
+        btnScan.disabled = false;
+        btnAuto.disabled = false;
+      } catch (err) {
+        statusEl.textContent = 'Fehler: ' + err.message;
+      }
+    });
+
+    function captureAndPreprocess() {
+      if (!video.videoWidth) return false;
+
+      const sx = video.videoWidth * 0.15;
+      const sy = video.videoHeight * 0.70;
+      const sw = video.videoWidth * 0.42;
+      const sh = video.videoHeight * 0.12;
+
+      canvas.width = sw * 2;
+      canvas.height = sh * 2;
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const bw = gray < 125 ? 0 : 255;
+        data[i] = data[i + 1] = data[i + 2] = bw;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return true;
+    }
+
+    async function performScan() {
+      if (isScanning || !worker) return;
+      if (!captureAndPreprocess()) return;
+
+      isScanning = true;
+      statusEl.textContent = 'Analysiere Bildausschnitt...';
+
+      try {
+        const result = await worker.recognize(canvas);
+        const cleaned = result.data.text.replace(/\D/g, '');
+        const match = cleaned.match(/\d{8}/);
+
+        if (match) {
+          const passcode = match[0];
+          statusEl.textContent = 'Passcode erkannt: ' + passcode;
+          if (passcode !== lastFoundCode) {
+            lastFoundCode = passcode;
+            await fetchCardAndRedirect(passcode);
+          }
+        } else {
+          statusEl.textContent = cleaned
+            ? 'Unvollständig erkannt ("' + cleaned + '") – Karte ruhiger halten.'
+            : 'Keine Ziffern erkannt – Position und Licht prüfen.';
+        }
+      } catch (e) {
+        statusEl.textContent = 'OCR-Fehler: ' + e.message;
+      } finally {
+        isScanning = false;
+      }
+    }
+
+    function renderNotEdisonCard(cardEn, cardDe, passcode, reason) {
+      cardResultEl.innerHTML = '';
+      const displayCard = cardDe || cardEn;
+
+      const badge = document.createElement('span');
+      badge.className = 'status-badge badge-illegal';
+      badge.textContent = 'NICHT IM EDISON-FORMAT';
+
+      const img = document.createElement('img');
+      img.src = displayCard.card_images[0].image_url;
+      img.alt = displayCard.name;
+      img.style.opacity = '0.65';
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.style.color = '#f87171';
+      title.textContent = cardDe && cardDe.name !== cardEn.name
+        ? cardDe.name + ' (' + cardEn.name + ')'
+        : displayCard.name;
+
+      const warnBox = document.createElement('div');
+      warnBox.className = 'not-edison-warning';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Diese Karte ist keine gültige Edison-Karte';
+
+      const p = document.createElement('p');
+      p.style.margin = '0';
+      p.textContent = reason + ' (Passcode: ' + passcode + '). Es wurden keine Edison-Rulings geladen und keine Weiterleitung ausgelöst.';
+
+      warnBox.appendChild(h3);
+      warnBox.appendChild(p);
+
+      cardResultEl.appendChild(badge);
+      cardResultEl.appendChild(img);
+      cardResultEl.appendChild(title);
+      cardResultEl.appendChild(warnBox);
+    }
+
+    function renderCardPreview(cardEn, cardDe, passcode, legality, edisonBundle, edisonUrl, searchUrl) {
+      cardResultEl.innerHTML = '';
+
+      const displayCard = cardDe || cardEn;
+      const edisonData = edisonBundle.errata;
+      const rulingSections = edisonBundle.rulings;
+
+      const badge = document.createElement('span');
+      badge.className = 'status-badge badge-legal';
+      badge.textContent = 'GÜLTIGE EDISON-KARTE (TCG: ' + legality.tcgDate + ')';
+
+      const img = document.createElement('img');
+      img.src = displayCard.card_images[0].image_url;
+      img.alt = displayCard.name;
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = cardDe && cardDe.name !== cardEn.name
+        ? cardDe.name + ' (' + cardEn.name + ')'
+        : displayCard.name;
+
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      const stats = displayCard.atk !== undefined
+        ? 'ATK / ' + displayCard.atk + ' | DEF / ' + (displayCard.def !== null ? displayCard.def : '-')
+        : displayCard.race;
+      meta.textContent = displayCard.type + ' • ' + stats + ' • Passcode: ' + passcode;
+
+      cardResultEl.appendChild(badge);
+      cardResultEl.appendChild(img);
+      cardResultEl.appendChild(title);
+      cardResultEl.appendChild(meta);
+
+      if (edisonData) {
+        const edisonBox = document.createElement('div');
+        edisonBox.className = 'text-box edison-errata-box';
+
+        const errataBadge = document.createElement('span');
+        errataBadge.className = 'box-label label-edison';
+        errataBadge.textContent = 'Edison Format Text (Deutsch) – ' + edisonData.source;
+
+        const textDiv = document.createElement('div');
+        textDiv.textContent = edisonData.germanText;
+
+        edisonBox.appendChild(errataBadge);
+        edisonBox.appendChild(textDiv);
+
+        if (edisonData.englishText) {
+          const enSub = document.createElement('div');
+          enSub.className = 'sub-english';
+          enSub.textContent = 'Englisches Original (edisonrul.ing): ' + edisonData.englishText;
+          edisonBox.appendChild(enSub);
+        }
+
+        cardResultEl.appendChild(edisonBox);
+      }
+
+      const modernBox = document.createElement('div');
+      modernBox.className = 'text-box';
+
+      const modernBadge = document.createElement('span');
+      modernBadge.className = 'box-label label-modern';
+      modernBadge.textContent = edisonData
+        ? 'Aktueller deutscher Konami-Text (zum Vergleich)'
+        : 'Deutscher Kartentext';
+
+      const modernTextDiv = document.createElement('div');
+      modernTextDiv.textContent = displayCard.desc;
+
+      modernBox.appendChild(modernBadge);
+      modernBox.appendChild(modernTextDiv);
+      cardResultEl.appendChild(modernBox);
+
+      const rulingsBox = document.createElement('div');
+      rulingsBox.className = 'text-box rulings-box';
+
+      const rulingsBadge = document.createElement('span');
+      rulingsBadge.className = 'box-label label-rulings';
+      rulingsBadge.textContent = 'Einzelne Card Rulings (Edison Format – Deutsch)';
+      rulingsBox.appendChild(rulingsBadge);
+
+      if (rulingSections && rulingSections.length > 0) {
+        rulingSections.forEach(sec => {
+          const secTitle = document.createElement('div');
+          secTitle.className = 'ruling-section-title';
+          secTitle.textContent = sec.title;
+          rulingsBox.appendChild(secTitle);
+
+          const ul = document.createElement('ul');
+          ul.className = 'ruling-list';
+
+          sec.items.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.de;
+
+            if (item.en) {
+              const enSpan = document.createElement('span');
+              enSpan.className = 'ruling-en-hint';
+              enSpan.textContent = 'EN: ' + item.en;
+              li.appendChild(enSpan);
+            }
+            ul.appendChild(li);
+          });
+
+          rulingsBox.appendChild(ul);
+        });
+      } else {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.style.color = 'var(--muted)';
+        emptyMsg.style.fontSize = '0.85rem';
+        emptyMsg.textContent = 'Für diese Edison-Karte sind auf edisonrul.ing keine separaten Einzel-Rulings hinterlegt.';
+        rulingsBox.appendChild(emptyMsg);
+      }
+
+      cardResultEl.appendChild(rulingsBox);
+
+      const linkDirect = document.createElement('a');
+      linkDirect.href = edisonUrl;
+      linkDirect.target = '_blank';
+      linkDirect.rel = 'noopener';
+      linkDirect.className = 'btn-link btn-edison';
+      linkDirect.textContent = 'Original-Seite auf edisonrul.ing öffnen';
+
+      const linkSearch = document.createElement('a');
+      linkSearch.href = searchUrl;
+      linkSearch.target = '_blank';
+      linkSearch.rel = 'noopener';
+      linkSearch.className = 'btn-link';
+      linkSearch.style.marginTop = '8px';
+      linkSearch.textContent = 'Suche auf edisonrul.ing';
+
+      cardResultEl.appendChild(linkDirect);
+      cardResultEl.appendChild(linkSearch);
+    }
+
+    function hideSuggestions() {
+      suggestionsBox.style.display = 'none';
+      currentSuggestions = [];
+      activeSuggestionIndex = -1;
+    }
+
+    async function fetchCardAndRedirect(passcode) {
+      hideSuggestions();
+      statusEl.textContent = 'Prüfe Edison-Zulässigkeit für Passcode ' + passcode + '...';
+      try {
+        const numericId = String(parseInt(passcode, 10));
+        const apiBase = S + HOST_YGO + '/api/v7/cardinfo.php?id=' + encodeURIComponent(numericId) + '&misc=yes';
+
+        const [resEn, resDe] = await Promise.all([
+          fetch(apiBase),
+          fetch(apiBase + '&language=de').catch(() => null)
+        ]);
+
+        if (!resEn.ok) throw new Error('Kein Treffer in der Datenbank.');
+
+        const jsonEn = await resEn.json();
+        const cardEn = jsonEn.data[0];
+
+        let cardDe = null;
+        if (resDe && resDe.ok) {
+          const jsonDe = await resDe.json();
+          cardDe = jsonDe.data[0];
+        }
+
+        const legality = validateEdisonLegality(cardEn, passcode);
+        if (!legality.legal) {
+          renderNotEdisonCard(cardEn, cardDe, passcode, legality.reason);
+          statusEl.textContent = 'Abgelehnt: ' + (cardDe ? cardDe.name : cardEn.name) + ' ist keine Edison-Karte.';
+          return;
+        }
+
+        statusEl.textContent = 'Gültige Edison-Karte! Lade Errata & Einzel-Rulings...';
+
+        const edisonUrl = buildEdisonRulingUrl(cardEn.name);
+        const searchUrl = buildEdisonSearchUrl(cardEn.name);
+
+        const edisonBundle = await fetchEdisonData(cardEn.name, passcode, edisonUrl);
+        renderCardPreview(cardEn, cardDe, passcode, legality, edisonBundle, edisonUrl, searchUrl);
+
+        if (autoRedirectCheckbox.checked) {
+          statusEl.textContent = 'Edison-Treffer: ' + (cardDe ? cardDe.name : cardEn.name) + ' – leite weiter...';
+          if (autoScanInterval) {
+            clearInterval(autoScanInterval);
+            autoScanInterval = null;
+            btnAuto.textContent = 'Auto-Scan: AUS';
+            btnAuto.style.background = 'var(--accent)';
+          }
+          window.location.assign(edisonUrl);
+        } else {
+          const shownName = cardDe ? cardDe.name : cardEn.name;
+          const count = edisonBundle.rulings.reduce((acc, s) => acc + s.items.length, 0);
+          statusEl.textContent = 'Gültige Edison-Karte: ' + shownName + ' (' + count + ' Einzel-Rulings auf Deutsch)';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Fehler: Passcode ' + passcode + ' nicht gefunden (' + err.message + ').';
+      }
+    }
+
+    function renderSuggestionsList(matches, queryText) {
+      suggestionsBox.innerHTML = '';
+      currentSuggestions = matches;
+      activeSuggestionIndex = -1;
+
+      if (matches.length === 0) {
+        hideSuggestions();
+        statusEl.textContent = 'Keine gültige Edison-Karte für „' + queryText + '“ gefunden.';
+        return;
+      }
+
+      const header = document.createElement('div');
+      header.className = 'suggestion-header';
+      header.innerHTML = '<span>Edison-Vorschläge (' + matches.length + ')</span><span>↑↓ wählen • Enter öffnen</span>';
+      suggestionsBox.appendChild(header);
+
+      matches.slice(0, 20).forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'suggestion-item';
+        btn.dataset.index = index;
+
+        if (item.thumb) {
+          const thumb = document.createElement('img');
+          thumb.src = item.thumb;
+          thumb.alt = '';
+          thumb.className = 'suggestion-thumb';
+          btn.appendChild(thumb);
+        }
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'suggestion-info';
+
+        const strong = document.createElement('strong');
+        strong.textContent = item.nameDe && item.nameDe !== item.nameEn
+          ? item.nameDe + ' (' + item.nameEn + ')'
+          : (item.nameDe || item.nameEn);
+
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'suggestion-meta';
+        metaSpan.textContent = item.type + ' • Passcode: ' + item.code;
+
+        infoDiv.appendChild(strong);
+        infoDiv.appendChild(metaSpan);
+        btn.appendChild(infoDiv);
+
+        btn.addEventListener('click', () => {
+          manualInput.value = item.nameDe || item.nameEn;
+          lastFoundCode = item.code;
+          fetchCardAndRedirect(item.code);
+        });
+
+        suggestionsBox.appendChild(btn);
+      });
+
+      suggestionsBox.style.display = 'flex';
+      statusEl.textContent = matches.length + ' gültige Edison-Vorschläge für „' + queryText + '“.';
+    }
+
+    async function queryLiveEdisonSuggestions(queryText, autoOpenSingle = false) {
+      const cacheKey = queryText.toLowerCase();
+
+      if (suggestionCache.has(cacheKey)) {
+        const cachedMatches = suggestionCache.get(cacheKey);
+        if (autoOpenSingle && cachedMatches.length === 1) {
+          lastFoundCode = cachedMatches[0].code;
+          await fetchCardAndRedirect(cachedMatches[0].code);
+          return;
+        }
+        renderSuggestionsList(cachedMatches, queryText);
+        return;
+      }
+
+      if (currentAbortController) {
+        currentAbortController.abort();
+      }
+      currentAbortController = new AbortController();
+      const signal = currentAbortController.signal;
+
+      statusEl.textContent = 'Suche Edison-Vorschläge für „' + queryText + '“...';
+
+      try {
+        const urlEn = S + HOST_YGO + '/api/v7/cardinfo.php?fname=' + encodeURIComponent(queryText) + '&misc=yes';
+        const urlDe = S + HOST_YGO + '/api/v7/cardinfo.php?fname=' + encodeURIComponent(queryText) + '&language=de&misc=yes';
+
+        const [resEn, resDe] = await Promise.all([
+          fetch(urlEn, { signal }).catch(() => null),
+          fetch(urlDe, { signal }).catch(() => null)
+        ]);
+
+        const candidateMap = new Map();
+
+        if (resEn && resEn.ok) {
+          const jsonEn = await resEn.json();
+          if (Array.isArray(jsonEn.data)) {
+            jsonEn.data.forEach(c => {
+              const code = String(c.id).padStart(8, '0');
+              if (validateEdisonLegality(c, code).legal) {
+                const thumb = c.card_images && c.card_images[0] ? c.card_images[0].image_url_small : '';
+                candidateMap.set(code, { code, nameEn: c.name, nameDe: null, type: c.type, thumb });
+              }
+            });
+          }
+        }
+
+        if (resDe && resDe.ok) {
+          const jsonDe = await resDe.json();
+          if (Array.isArray(jsonDe.data)) {
+            jsonDe.data.forEach(c => {
+              const code = String(c.id).padStart(8, '0');
+              if (validateEdisonLegality(c, code).legal) {
+                const thumb = c.card_images && c.card_images[0] ? c.card_images[0].image_url_small : '';
+                if (candidateMap.has(code)) {
+                  candidateMap.get(code).nameDe = c.name;
+                } else {
+                  candidateMap.set(code, { code, nameEn: c.name, nameDe: c.name, type: c.type, thumb });
+                }
+              }
+            });
+          }
+        }
+
+        const validEdisonMatches = Array.from(candidateMap.values());
+        suggestionCache.set(cacheKey, validEdisonMatches);
+
+        if (autoOpenSingle && validEdisonMatches.length === 1) {
+          lastFoundCode = validEdisonMatches[0].code;
+          await fetchCardAndRedirect(validEdisonMatches[0].code);
+          return;
+        }
+
+        renderSuggestionsList(validEdisonMatches, queryText);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          statusEl.textContent = 'Fehler bei der Live-Suche: ' + err.message;
+        }
+      }
+    }
+
+    function updateActiveSuggestionHighlight() {
+      const items = suggestionsBox.querySelectorAll('.suggestion-item');
+      items.forEach((el, idx) => {
+        if (idx === activeSuggestionIndex) {
+          el.classList.add('active');
+          el.scrollIntoView({ block: 'nearest' });
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    manualInput.addEventListener('input', () => {
+      clearTimeout(liveSearchTimer);
+      const raw = manualInput.value.trim();
+
+      if (!raw) {
+        hideSuggestions();
+        statusEl.textContent = 'Bereit! Tippe einen Kartennamen (z. B. Caius) oder Passcode ein.';
+        return;
+      }
+
+      if (/^\d+$/.test(raw)) {
+        hideSuggestions();
+        if (raw.length === 8) {
+          statusEl.textContent = '8-stelliger Passcode eingegeben – drücke Enter oder Suchen.';
+        }
+        return;
+      }
+
+      if (raw.length < 2) {
+        hideSuggestions();
+        statusEl.textContent = 'Bitte mindestens 2 Buchstaben für Live-Vorschläge eingeben...';
+        return;
+      }
+
+      liveSearchTimer = setTimeout(() => {
+        queryLiveEdisonSuggestions(raw, false);
+      }, 280);
+    });
+
+    manualInput.addEventListener('keydown', (e) => {
+      const items = suggestionsBox.querySelectorAll('.suggestion-item');
+
+      if (e.key === 'ArrowDown' && items.length > 0) {
+        e.preventDefault();
+        activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
+        updateActiveSuggestionHighlight();
+        return;
+      }
+
+      if (e.key === 'ArrowUp' && items.length > 0) {
+        e.preventDefault();
+        activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
+        updateActiveSuggestionHighlight();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        hideSuggestions();
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
+          items[activeSuggestionIndex].click();
+        } else {
+          handleManualSearch();
+        }
+      }
+    });
+
+    btnScan.addEventListener('click', performScan);
+
+    btnAuto.addEventListener('click', () => {
+      if (autoScanInterval) {
+        clearInterval(autoScanInterval);
+        autoScanInterval = null;
+        btnAuto.textContent = 'Auto-Scan: AUS';
+        btnAuto.style.background = 'var(--accent)';
+      } else {
+        autoScanInterval = setInterval(performScan, 1500);
+        btnAuto.textContent = 'Auto-Scan: AN';
+        btnAuto.style.background = '#22c55e';
+      }
+    });
+
+    function handleManualSearch() {
+      clearTimeout(liveSearchTimer);
+      const raw = manualInput.value.trim();
+      if (!raw) {
+        statusEl.textContent = 'Bitte einen Passcode oder einen Kartennamen eingeben.';
+        return;
+      }
+
+      if (/^\d{1,8}$/.test(raw)) {
+        const code = raw.padStart(8, '0');
+        lastFoundCode = code;
+        fetchCardAndRedirect(code);
+        return;
+      }
+
+      // Falls schon Live-Vorschläge sichtbar sind: ersten oder ausgewählten Vorschlag direkt öffnen
+      if (currentSuggestions.length > 0) {
+        const target = activeSuggestionIndex >= 0 ? currentSuggestions[activeSuggestionIndex] : currentSuggestions[0];
+        lastFoundCode = target.code;
+        fetchCardAndRedirect(target.code);
+        return;
+      }
+
+      queryLiveEdisonSuggestions(raw, true);
+    }
+
+    btnManual.addEventListener('click', handleManualSearch);
+    statusEl.textContent = 'Bereit! Tippe einen Kartennamen (z. B. Caius) oder Passcode ein.';
+  </script>
+</body>
+</html>
