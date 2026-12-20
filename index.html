@@ -458,6 +458,25 @@
       align-self: flex-start;
     }
     .label-edison { background: var(--green); color: #000; }
+    .edison-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-left: 3px solid var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    /* Wenn unter dem Suchfeld kein Platz ist (Bildschirmtastatur offen), Vorschlaege darueber anzeigen */
+    .search-suggestions.flip-up {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 6px);
+      z-index: 50;
+    }
+    @media (pointer: coarse) {
+      .kbd-hint { display: none; }
+    }
     @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
       body { padding: 12px; }
       h1 {
@@ -655,8 +674,45 @@
       '47355498': 'Alle „Grabwächter“-Monster erhalten 500 ATK und DEF. Karten im Friedhof eines beliebigen Spielers können nicht aus dem Spiel entfernt werden. Annulliere die Effekte von Zauber-, Fallen- und Effektmonsterkarten, die eine oder mehr Karten im Friedhof als Ziel bestimmen oder die im Friedhof aktiviert werden.',
       '68005187': 'Wähle 1 Monster, das dein Gegner kontrolliert; falls du in diesem Spielzug ein Monster als Tribut anbietest, kannst du jenes gewählte Ziel als Tribut anbieten, als ob du es kontrollieren würdest. Du kannst in dem Spielzug, in dem du diese Karte aktivierst, deine Battle Phase nicht durchführen.',
       '80604091': 'Während deiner Main Phase oder der Battle Phase deines Gegners: Du kannst 500 LP zahlen; während der Auflösung dieses Effekts, beschwöre 1 Monster als Normalbeschwörung / setze es.',
-      '80604092': 'Während deiner Main Phase oder der Battle Phase deines Gegners: Du kannst 500 LP zahlen; während der Auflösung dieses Effekts, beschwöre 1 Monster als Normalbeschwörung / setze es.'
+      '80604092': 'Während deiner Main Phase oder der Battle Phase deines Gegners: Du kannst 500 LP zahlen; während der Auflösung dieses Effekts, beschwöre 1 Monster als Normalbeschwörung / setze es.',
+      // Weitere funktionale Errata laut https://www.edisonformat.com/functional-errata.html
+      // (deutsche Übersetzung der dort genannten Edison-Texte, keine offiziellen deutschen Drucke)
+      '25862681': '1 Empfänger- + 1 oder mehr Nicht-Empfänger-Monster\nEinmal pro Spielzug kannst du 1 Monster der Stufe 4 oder niedriger als Spezialbeschwörung von deiner Hand beschwören. Du kannst in dem Spielzug, in dem du diesen Effekt aktivierst, deine Battle Phase nicht durchführen. Einmal pro Spielzug kannst du 1 Spielfeldzauberkarte zerstören. Falls du dies tust, erhältst du 1000 Life Points und kannst deiner Hand 1 Spielfeldzauberkarte von deinem Deck hinzufügen.',
+      '29071332': '1 Empfänger- + 1 oder mehr Nicht-Empfänger-Monster\nEinmal pro Spielzug kannst du ein Monster mit dieser Karte ausrüsten ODER diese Karte ausklinken und als Spezialbeschwörung in offener Angriffsposition beschwören. Solange ein Monster durch diesen Effekt ausgerüstet ist, erhält es 1000 ATK. Wenn das ausgerüstete Monster ein Monster durch Kampf zerstört und auf den Friedhof legt, füge deinem Gegner Schaden in Höhe der ATK des zerstörten Monsters zu.',
+      '95727991': 'Du kannst 1 Monster als Tribut anbieten, um deinem Gegner Schaden in Höhe der Hälfte der ATK jenes Monsters zuzufügen.',
+      '03370104': 'Solange diese Karte offen in Angriffsposition liegt, annulliere die Effekte aller Zauber- oder Fallenkarten, die 1 Monster vom Typ Maschine, das du kontrollierst, als Ziel bestimmen. Wenn diese offene Karte angreift oder angegriffen wird und durch Kampf zerstört und auf den Friedhof gelegt wird, kannst du 1 Karte ziehen.',
+      '48092532': 'Wenn diese Karte aus dem Spiel entfernt wird, während sie offen auf deiner Spielfeldseite liegt, beschwöre sie während der End Phase als Spezialbeschwörung.',
+      '88643579': '1 Empfänger- + 1 oder mehr FINSTERNIS Nicht-Empfänger-Monster\nEinmal pro Spielzug kannst du diese Karte 500 ATK und DEF verlieren lassen und 1 Monster, das dein Gegner kontrolliert, auf den Friedhof legen.',
+      '80168720': 'Wirf 2 Karten aus deiner Hand ab. Wähle 1 offenes Monster und drehe es in die verdeckte Position, aber ändere nicht seine Kampfposition.',
+      '76263644': '„Schicksals-HELD - Plasma“ + „Schicksals-HELD - Dogma“\nEine Fusionsbeschwörung dieses Monsters kann nur mit den oben aufgeführten Fusionsmaterialmonstern durchgeführt werden. Einmal pro Spielzug kannst du 1 Monster, das dein Gegner kontrolliert, zerstören und deinem Gegner Schaden in Höhe seiner ATK zufügen. Falls du diesen Effekt aktivierst, kannst du in diesem Spielzug deine Battle Phase nicht durchführen. Während deiner Standby Phase, falls sich diese Karte in deinem Friedhof befindet, kannst du 1 „Schicksals-HELD“-Karte in deinem Friedhof aus dem Spiel entfernen, um diese Karte als Spezialbeschwörung zu beschwören.',
+      '34471458': 'Die ATK und DEF dieser Karte entsprechen ihrer Stufe x 200. Während jeder deiner Standby Phasen erhöhe die Stufe dieser Karte um 1 (maximal 12). Wenn diese Karte durch einen Karteneffekt vom Spielfeld entfernt wird, kannst du 1 „Schicksalsdame“-Monster als Spezialbeschwörung von deinem Deck beschwören.',
+      '44364207': 'Solange sich diese Karte in Angriffsposition befindet, können offene Monster vom Typ Maschine mit 1200 oder weniger ATK, die du kontrollierst, nicht durch die Effekte von Fallenkarten zerstört werden. Wenn diese offene Karte durch Kampf zerstört und auf den Friedhof gelegt wird, kannst du deiner Hand 1 LICHT Monster vom Typ Maschine der Stufe 4 von deinem Deck hinzufügen.',
+      '25132288': '1 Empfänger- + 1 oder mehr LICHT Nicht-Empfänger-Monster\nWenn dieses Monster kämpft, kannst du den Effekt dieser Karte bei der Angriffsdeklaration aktivieren. Falls du dies tust, verliert diese Karte (dauerhaft) 500 ATK und DEF, und das Monster, gegen das sie kämpft, verliert bis zur End Phase 1500 ATK und DEF.',
+      '95503687': 'Einmal pro Spielzug kannst du 1 Karte abwerfen, um 1 „Lichtverpflichtet“-Monster der Stufe 4 oder niedriger als Spezialbeschwörung von deinem Friedhof zu beschwören. Während jeder deiner End Phasen lege die obersten 3 Karten deines Decks auf den Friedhof.',
+      '45247637': 'Entferne 1 Monster vom Typ Pflanze in deinem Friedhof aus dem Spiel und rüste ein Monster, das dein Gegner kontrolliert, mit dieser Karte aus. Übernimm die Kontrolle über das ausgerüstete Monster. Während deiner End Phase gib die Kontrolle über das ausgerüstete Monster an deinen Gegner. Während deiner Standby Phase übernimm die Kontrolle über das ausgerüstete Monster.',
+      '69279219': 'Aktiviere diese Karte nur, indem du 1500 Life Points zahlst, wenn dein Gegner eine Karte mit einem Effekt aktiviert, der 1 oder mehr Monster auf dem Spielfeld zerstören würde. Annulliere die Aktivierung jener Karte und zerstöre sie.',
+      '41006930': 'Du kannst 2 FINSTERNIS Monster in deinem Friedhof aus dem Spiel entfernen, um diese Karte bis zur End Phase dieses Spielzugs aus dem Spiel zu entfernen. Du kannst diesen Effekt während des Spielzugs jedes Spielers verwenden. Du kannst diesen Effekt nur einmal pro Spielzug verwenden.',
+      '40473581': 'Diese Karte kann nicht als Spezialbeschwörung beschworen werden. Diese Karte kehrt während der End Phase des Spielzugs, in dem sie als Normalbeschwörung beschworen oder aufgedeckt wurde, auf die Hand ihres Besitzers zurück. Der Kampfschaden, den diese Karte den Life Points deines Gegners zufügt, wird halbiert.',
+      '09126351': 'Du kannst 1 WASSER Monster abwerfen, um diese Karte als Spezialbeschwörung von deiner Hand zu beschwören. Wenn diese Karte beschworen wird, kannst du 1 WASSER Monster vom Typ Aqua der Stufe 2 oder niedriger von deinem Deck oder von deiner Spielfeldseite wählen und auf den Friedhof legen. Einmal pro Spielzug kannst du 1 Monster, das du kontrollierst, auf die Hand zurückgeben, um in diesem Spielzug zusätzlich zu deiner Normalbeschwörung oder deinem Setzen 1 „Frosch“-Monster, außer „Austauschfrosch“ oder „Frog the Jam“, als Normalbeschwörung zu beschwören.',
+      '94634433': 'Aktiviere diese Karte nur während der Battle Phase. Beschwöre 1 Synchromonster als Synchrobeschwörung. (Lege die passenden Synchromaterialmonster auf den Friedhof.)'
     };
+    // Edison-Hinweise, die fuer ganze Kartengruppen gelten (ebenfalls laut edisonformat.com)
+    const EDISON_GROUP_NOTES_DE = {
+      union: 'Edison-Regel für Union-Monster: Ein Monster kann nur mit 1 Union-Monster gleichzeitig ausgerüstet sein. Falls das ausgerüstete Monster zerstört würde, wird stattdessen diese Karte zerstört.',
+      spirit: 'Edison-Ruling für Spirit-Monster: Die Rückkehr auf die Hand in der End Phase ist ein Pflichteffekt. Wird er annulliert (z. B. durch „Drache des Lichts und der Finsternis“), aktiviert er erneut, bis er aufgelöst werden kann – auch unter „Kräfte rauben“.',
+      lightsworn: 'Edison-Ruling: Das Ablegen der obersten Karten in der End Phase hat keine „Einmal pro Spielzug“-Beschränkung. Wird der Effekt annulliert (z. B. durch „Drache des Lichts und der Finsternis“), aktiviert er erneut, bis er aufgelöst werden kann – auch unter „Kräfte rauben“.'
+    };
+    function getEdisonGroupNote(cardEn, cardDe) {
+      const type = String(cardEn && cardEn.type || '');
+      const name = String(cardEn && cardEn.name || '');
+      const text = String(cardDe && cardDe.desc || '');
+      if (/union/i.test(type)) return EDISON_GROUP_NOTES_DE.union;
+      if (/spirit/i.test(type)) return EDISON_GROUP_NOTES_DE.spirit;
+      if (/monster/i.test(type) && (/lightsworn/i.test(name) || name === 'Judgment Dragon') && text.includes('End Phase')) {
+        return EDISON_GROUP_NOTES_DE.lightsworn;
+      }
+      return '';
+    }
     const video = document.getElementById('webcam');
     const videoWrapper = document.querySelector('.video-wrapper');
     const focusRing = document.getElementById('focusRing');
@@ -877,10 +933,15 @@
         badgeClass: allowance.badgeClass
       };
     }
-    function resolveErrata(passcode, cardDe = null) {
-      const localText = LOCAL_EDISON_ERRATA_DE[passcode];
-      if (localText) return { germanText: localText, source: 'ERRATA' };
-      if (cardDe && cardDe.desc) return { germanText: cardDe.desc, source: 'Kartendatei' };
+    // Errata ueber Haupt-Passcode und alle Alternativ-Artworks suchen, damit auch ein
+    // gescanntes Alternativ-Artwork (z. B. Rettungskatze 14878872) den Edison-Text bekommt.
+    function resolveErrata(cardEn, paddedCode, cardDe = null) {
+      const relatedCodes = cardEn ? getRelatedPasscodes(cardEn, paddedCode) : [paddedCode];
+      const errataCode = relatedCodes.find(code => LOCAL_EDISON_ERRATA_DE[code]);
+      if (errataCode) return { germanText: LOCAL_EDISON_ERRATA_DE[errataCode], source: 'ERRATA' };
+      if (cardDe && cardDe.desc) {
+        return { germanText: cardDe.desc, source: 'Kartendatei', note: getEdisonGroupNote(cardEn, cardDe) };
+      }
       return null;
     }
     // Nur diese Ladeschritte werden (auf Deutsch) angezeigt; alle anderen Meldungen von Tesseract werden ignoriert
@@ -1660,15 +1721,26 @@
       bodyCol.className = 'psct-card-body';
       const errataBadge = document.createElement('span');
       errataBadge.className = 'box-label label-edison';
-      errataBadge.textContent = edisonData
-        ? 'Edison Format Text (Pre-PSCT) – ' + edisonData.source
-        : 'Edison Format Karte (Pre-PSCT)';
+      // Kartendatei enthaelt heutige (PSCT-)Texte; echte Edison-Texte gibt es nur fuer Karten mit Errata
+      if (!edisonData) {
+        errataBadge.textContent = 'Kartentext';
+      } else if (edisonData.source === 'ERRATA') {
+        errataBadge.textContent = 'Edison-Text (funktionale Errata)';
+      } else if (edisonData.note) {
+        errataBadge.textContent = 'Kartentext (heutige Formulierung)';
+      } else {
+        errataBadge.textContent = 'Kartentext (heutige Formulierung, in Edison gleiche Wirkung)';
+      }
       const textDiv = document.createElement('div');
-      textDiv.textContent = edisonData
-        ? edisonData.germanText
-        : (displayCard.desc || 'Kein abweichender Pre-PSCT hinterlegt.');
+      textDiv.textContent = edisonData ? edisonData.germanText : 'Kein Kartentext vorhanden.';
       bodyCol.appendChild(errataBadge);
       bodyCol.appendChild(textDiv);
+      if (edisonData && edisonData.note) {
+        const noteDiv = document.createElement('div');
+        noteDiv.className = 'edison-note';
+        noteDiv.textContent = edisonData.note;
+        bodyCol.appendChild(noteDiv);
+      }
       showcase.appendChild(mediaCol);
       showcase.appendChild(bodyCol);
       cardResultEl.appendChild(showcase);
@@ -1683,11 +1755,45 @@
     }
     function hideSuggestions() {
       suggestionsBox.hidden = true;
+      suggestionsBox.classList.remove('flip-up');
+      suggestionsBox.style.maxHeight = '';
       manualInput.setAttribute('aria-expanded', 'false');
       manualInput.removeAttribute('aria-activedescendant');
       currentSuggestions = [];
       activeSuggestionIndex = -1;
     }
+    // Vorschlagsliste in den sichtbaren Bereich legen. Auf Smartphones verdeckt die
+    // Bildschirmtastatur den Platz unter dem Suchfeld; dann erscheint die Liste darueber.
+    // visualViewport beschreibt den Bereich, der neben der Tastatur noch sichtbar ist.
+    const SUGGESTIONS_MAX_HEIGHT = 250;
+    const SUGGESTIONS_MIN_HEIGHT_BELOW = 160;
+    function positionSuggestions() {
+      if (suggestionsBox.hidden) return;
+      const vv = window.visualViewport;
+      const viewTop = vv ? vv.offsetTop : 0;
+      const viewBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const inputRect = manualInput.getBoundingClientRect();
+      const spaceBelow = viewBottom - inputRect.bottom - 14;
+      const spaceAbove = inputRect.top - viewTop - 14;
+      const flipUp = spaceBelow < SUGGESTIONS_MIN_HEIGHT_BELOW && spaceAbove > spaceBelow;
+      suggestionsBox.classList.toggle('flip-up', flipUp);
+      const space = flipUp ? spaceAbove : spaceBelow;
+      suggestionsBox.style.maxHeight = Math.round(Math.max(96, Math.min(SUGGESTIONS_MAX_HEIGHT, space))) + 'px';
+    }
+    let positionSuggestionsFrame = 0;
+    function schedulePositionSuggestions() {
+      if (positionSuggestionsFrame || suggestionsBox.hidden) return;
+      positionSuggestionsFrame = requestAnimationFrame(() => {
+        positionSuggestionsFrame = 0;
+        positionSuggestions();
+      });
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', schedulePositionSuggestions);
+      window.visualViewport.addEventListener('scroll', schedulePositionSuggestions);
+    }
+    window.addEventListener('resize', schedulePositionSuggestions);
+    window.addEventListener('scroll', schedulePositionSuggestions, { passive: true });
     function scrollToCardResult() {
       if (window.matchMedia('(max-width: 900px)').matches) {
         cardResultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1698,9 +1804,11 @@
     const LOCAL_CARDS_FILE = 'edison-cards.json';
     let localCardsByPasscode = null;
     let localSuggestionIndex = [];
+    // Fuer den Vergleich nur Buchstaben und Ziffern behalten: "Goyo-Wächter" findet "Goyowächter",
+    // "DD Crow" findet "D.D. Crow", "Strasse" findet "Straße".
     function normalizeCardSearchText(value) {
       return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('de').replace(/[’']/g, '').trim();
+        .toLocaleLowerCase('de').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '');
     }
     function localEntryToCards(entry) {
       const mainId = parseInt(entry.p, 10);
@@ -1746,6 +1854,11 @@
       const query = String(queryText || '').trim();
       const isNumericQuery = /^\d+$/.test(query);
       const normalized = isNumericQuery ? query : normalizeCardSearchText(query);
+      if (!normalized) {
+        // nur Satzzeichen eingegeben – sonst wuerde jede Karte passen
+        renderSuggestionsList([], queryText, { rawCount: 0 });
+        return;
+      }
       const matches = localSuggestionIndex.filter(card => isNumericQuery
         ? matchesPasscodePrefix(card.code, query)
         : (card.searchEn.includes(normalized) || card.searchDe.includes(normalized)));
@@ -1765,7 +1878,10 @@
         // nicht zulaessig ist, damit der Grund angezeigt wird (z. B. "Topf der Gier"
         // darf nicht stattdessen "Geist des Topf der Gier" oeffnen).
         // Sonst nur oeffnen, wenn es ueberhaupt genau einen Treffer gibt.
-        const exact = isNumericQuery ? null
+        // Bei Zahlen: genau dieser Passcode (fuehrende Nullen duerfen fehlen, auch Alternativ-Artworks)
+        const paddedQuery = isNumericQuery ? query.padStart(8, '0') : '';
+        const exact = isNumericQuery
+          ? (query.length <= 8 && localCardsByPasscode && localCardsByPasscode.has(paddedQuery) ? { code: paddedQuery } : null)
           : matches.find(card => card.searchEn === normalized || card.searchDe === normalized);
         const target = exact || (matches.length === 1 ? matches[0] : null);
         if (target) {
@@ -1774,7 +1890,7 @@
           return;
         }
       }
-      renderSuggestionsList(matches, queryText, { rawCount: matches.length });
+      renderSuggestionsList(matches, queryText, { rawCount: matches.length, numeric: isNumericQuery });
     }
     const DB_MISSING_MESSAGE = 'Kartendatenbank nicht geladen – die Datei edison-cards.json muss neben der Seite liegen.';
     async function fetchCardAndRedirect(passcode, stopCameraOnSuccess = false) {
@@ -1826,13 +1942,13 @@
         }
         return;
       }
-      renderCardPreview(cardEn, cardDe, paddedCode, legality, resolveErrata(paddedCode, cardDe), edisonUrl, cardEn.hasRulingPage !== false);
+      renderCardPreview(cardEn, cardDe, paddedCode, legality, resolveErrata(cardEn, paddedCode, cardDe), edisonUrl, cardEn.hasRulingPage !== false);
       scrollToCardResult();
       statusEl.textContent = cardDe.name + ': (' + paddedCode + ') gefunden';
     }
     const MAX_SUGGESTIONS_SHOWN = 20;
     function renderSuggestionsList(matches, queryText, options = {}) {
-      const { rawCount = null } = options;
+      const { rawCount = null, numeric = false } = options;
       const validMatches = Array.isArray(matches) ? matches.filter(m => m && m.isEdison !== false) : [];
       suggestionsBox.replaceChildren();
       currentSuggestions = validMatches;
@@ -1840,7 +1956,9 @@
       manualInput.removeAttribute('aria-activedescendant');
       if (validMatches.length === 0) {
         hideSuggestions();
-        if (rawCount === 0) {
+        if (rawCount === 0 && numeric) {
+          statusEl.textContent = 'Kein Passcode beginnt mit „' + queryText + '“ – Ziffern prüfen.';
+        } else if (rawCount === 0) {
           statusEl.textContent = 'Kein Kartenname „' + queryText + '“ gefunden – Schreibweise prüfen oder andere Karte testen.';
         } else {
           statusEl.textContent = 'Keine gültige Edison-Karte für „' + queryText + '“ gefunden.';
@@ -1854,6 +1972,7 @@
         ? 'Edison-Vorschläge (' + MAX_SUGGESTIONS_SHOWN + ' von ' + validMatches.length + ')'
         : 'Edison-Vorschläge (' + validMatches.length + ')';
       const keyboardHint = document.createElement('span');
+      keyboardHint.className = 'kbd-hint';
       keyboardHint.textContent = '↑↓ wählen   Enter öffnen';
       header.append(countLabel, keyboardHint);
       suggestionsBox.appendChild(header);
@@ -1894,6 +2013,7 @@
         suggestionsBox.appendChild(btn);
       });
       suggestionsBox.hidden = false;
+      positionSuggestions();
       manualInput.setAttribute('aria-expanded', 'true');
       const excludedCount = rawCount !== null ? rawCount - validMatches.length : 0;
       statusEl.textContent = validMatches.length + ' gültige Edison-Vorschläge für „' + queryText + '“'
@@ -2054,10 +2174,14 @@
         statusEl.textContent = 'Bitte einen Passcode oder einen Kartennamen eingeben.';
         return;
       }
-      if (/^\d{1,8}$/.test(raw)) {
-        const code = raw.padStart(8, '0');
-        lastFoundCode = code;
-        fetchCardAndRedirect(code);
+      if (/^\d{8}$/.test(raw)) {
+        lastFoundCode = raw;
+        fetchCardAndRedirect(raw);
+        return;
+      }
+      if (/^\d{1,7}$/.test(raw)) {
+        // Kurze Zahl: passenden Passcode (ohne fuehrende Nullen) oeffnen, sonst Vorschlaege zeigen
+        queryLiveEdisonSuggestions(raw, true);
         return;
       }
       // Mit Pfeiltasten gewaehlter Vorschlag hat Vorrang; sonst entscheidet der genaue Name
