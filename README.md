@@ -1,10 +1,35 @@
-# Yu-Gi-Oh! Passcode Scanner (Edison)
+<div align="center">
 
-Eine statische Webseite, die per Handykamera den 8-stelligen Passcode unten links auf einer Yu-Gi-Oh!-Karte liest und prüft, ob die Karte im Edison-Format erlaubt ist (Banliste, Erscheinungsdatum, Errata). Karten lassen sich auch über die Suche nach deutschem oder englischem Namen finden.
+<img src="data/img/favicon.ico" width="64" alt="Logo">
 
-Alles läuft im Browser: Die Texterkennung (Tesseract.js), die Kartendaten und die Kartenbilder liegen in diesem Ordner. Das Kamerabild wird nicht gespeichert oder übertragen. Nur der Link „Rulings auf edisonrul.ing“ und die optionale Weiterleitung führen auf eine externe Seite.
+# Yu-Gi-Oh! Passcode Scanner · Edison
 
-## Ordnerstruktur
+**Karte vor die Kamera halten und sofort sehen, ob sie im Edison-Format erlaubt ist.**
+
+![Statisch](https://img.shields.io/badge/Hosting-GitHub%20Pages-222?logo=github)
+![Offline-OCR](https://img.shields.io/badge/OCR-Tesseract.js%207-blue)
+![Datenschutz](https://img.shields.io/badge/Kamerabild-bleibt%20lokal-success)
+![Mobil](https://img.shields.io/badge/optimiert%20f%C3%BCr-Smartphones-orange)
+
+</div>
+
+---
+
+## ✨ Funktionen
+
+- 📷 **Passcode-Scan** – liest per Handykamera den 8-stelligen Passcode unten links auf der Karte
+- ✅ **Edison-Prüfung** – Banliste, Erscheinungsdatum und Errata auf einen Blick
+- 🔎 **Suche** – Karten auch über den deutschen oder englischen Namen finden
+- 📜 **Errata** – zeigt den Edison-Text, auch bei Alternativ-Artworks
+- 🔗 **Rulings** – direkter Link auf [edisonrul.ing](https://edisonrul.ing/)
+
+## 🔒 Datenschutz
+
+Alles läuft im Browser. Texterkennung, Kartendaten und Kartenbilder liegen im Repository.
+Das Kamerabild wird **weder gespeichert noch übertragen**. Nur der Link „Rulings auf edisonrul.ing“
+und die optionale Weiterleitung führen auf eine externe Seite.
+
+## 📁 Ordnerstruktur
 
 ```
 /
@@ -12,26 +37,25 @@ Alles läuft im Browser: Die Texterkennung (Tesseract.js), die Kartendaten und d
 ├── README.md               diese Beschreibung
 └── data/
     ├── js/
-    │   ├── app.js          gesamte Programmlogik, Banliste und Edison-Errata
+    │   ├── app.js          Programmlogik, Banliste und Edison-Errata
     │   └── edison-cards.json   Kartendaten (Passcode, Namen, Typ, Datum, Text)
     ├── img/
     │   ├── favicon.ico
-    │   └── cards_small/    Kartenbilder, Dateiname = Passcode ohne führende Nullen (.webp)
-    └── ocr-offline/        Tesseract.js 7.0.0, WASM-Kern, englische Sprachdaten, Lizenzen
+    │   └── cards_small/    Kartenbilder (Dateiname = Passcode ohne führende Nullen, .webp)
+    └── ocr-offline/        Tesseract.js 7.0.0, WASM-Kern, Sprachdaten, Lizenzen
 ```
 
-Alle Pfade in `index.html` und `data/js/app.js` gelten relativ zu `index.html`.
+## 📚 Quellen und Lizenzen
 
-## Veröffentlichen
+| Was | Quelle |
+|---|---|
+| Banliste und Errata | [edisonformat.com](https://www.edisonformat.com/) |
+| Rulings | [edisonrul.ing](https://edisonrul.ing/) |
+| Texterkennung | Tesseract.js, Apache License 2.0 – siehe `data/ocr-offline/LIZENZEN.txt` |
 
-Den Inhalt dieses Ordners unverändert hochladen, zum Beispiel in ein Repository mit GitHub Pages. Die Kamera funktioniert nur über HTTPS oder `localhost`. Direkt als Datei geöffnet (`file://`) lädt die Kartendatei nicht.
+> [!NOTE]
+> Die deutschen Errata-Texte sind eigene Übersetzungen der englischen Texte von edisonformat.com, keine offiziellen Drucke.
 
-Lokal testen geht mit einem einfachen Webserver im Ordner, zum Beispiel `npx http-server .` oder `python3 -m http.server`.
+---
 
-## Quellen und Lizenzen
-
-- Banliste und Errata: [edisonformat.com](https://www.edisonformat.com/)
-- Rulings-Links: [edisonrul.ing](https://edisonrul.ing/)
-- Texterkennung: Tesseract.js unter Apache License 2.0, Einzelheiten in `data/ocr-offline/LIZENZEN.txt`
-
-Yu-Gi-Oh! ist eine Marke von Konami. Diese Seite ist ein inoffizielles Fanprojekt.
+<sub>Yu-Gi-Oh! ist eine Marke von Konami. Dies ist ein inoffizielles Fanprojekt ohne Verbindung zu Konami.</sub>
