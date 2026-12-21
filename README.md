@@ -1,3 +1,5 @@
+Git from the Site: https://speedyexotica.github.io/Passcode-Search/ <br>
+Git von der Seite: https://speedyexotica.github.io/Passcode-Search/
 # Yu-Gi-Oh! Passcode Scanner (Edison)
 
 Eine statische Webseite, die per Handykamera den 8-stelligen Passcode unten links auf einer Yu-Gi-Oh!-Karte liest und prüft, ob die Karte im Edison-Format erlaubt ist (Banliste, Erscheinungsdatum, Errata). Karten lassen sich auch über die Suche nach deutschem oder englischem Namen finden.
